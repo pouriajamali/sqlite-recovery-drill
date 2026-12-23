@@ -1,5 +1,7 @@
 # SQLite Recovery Drill
 
+Maintained by [Pouria Jamali](https://github.com/pouriajamali) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 **Servicing preview: v0.1.0-preview.2.**
 
 Check whether a supplied, closed SQLite artifact matches one known .NET
@@ -7,6 +9,13 @@ application profile. The drill makes a fresh trial copy, checks SQLite structure
 foreign keys, schema/version and application invariants, and produces JSON plus
 a local HTML report. It does not repair a database or prove that every original
 row was recovered.
+
+**Checking a closed artifact**
+
+```mermaid
+flowchart LR
+    A["Closed database"] --> B["Trial copy"] --> C["Structure and foreign keys"] --> D["Application invariants"]
+```
 
 ## Try the synthetic demo
 
@@ -140,7 +149,7 @@ notices. SSH signing establishes provenance under a trusted key, not a separate
 distribution license. This is a downloadable local tool, with no hosted service,
 NuGet-library publication, customer or deployment claim.
 
-[CI resource policy](docs/CI-POLICY.md): documentation-only changes get real lightweight document/pipeline checks; source, tag and manual runs retain native validation. Published runtime tags and release assets remain unchanged.
+[CI resource policy](docs/CI-POLICY.md): the workflow definition separates documentation checks from native validation. GitHub Actions is disabled. Published runtime tags and release assets remain unchanged.
 
 ## Source readability
 
