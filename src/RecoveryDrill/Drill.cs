@@ -78,7 +78,8 @@ internal static class Drill
         input.Position = 0;
     }
 
-    internal static async Task<RunReport> CheckAsync(string sourceArgument, string outputArgument, RunHooks? hooks = null)
+    internal static async Task<RunReport> CheckAsync(string sourceArgument, string outputArgument, RunHooks? hooks = null,
+        Action<string>? readPassingTrial = null)
     {
         hooks ??= new();
         string output = "", trial = "", hash = "NOT_AVAILABLE";
@@ -179,6 +180,9 @@ internal static class Drill
             {
                 throw new DrillFailure("WORKER_PROTOCOL_INVALID");
             }
+
+            if (result.Outcome == "pass")
+                readPassingTrial?.Invoke(trial);
 
             report = new("recovery-drill-report-v1", Results.Version, Results.Profile, result.Outcome, result.Outcome == "pass" ? 0 : 2, hash, bytes, result.Checks, "pending", "CHECKS_COMPLETE", false);
         }

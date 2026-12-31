@@ -1,0 +1,6 @@
+{
+  "id": "synthetic-job-ledger-at-0920",
+  "asOf": "2026-01-01T09:20:00Z",
+  "jobIds": [101, 103, 108, 109, 115],
+  "batchIds": [10, 20, 30]
+}

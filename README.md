@@ -2,7 +2,7 @@
 
 Maintained by [Pouria Jamali](https://github.com/pouriajamali) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-**Servicing preview: v0.1.0-preview.2.**
+**Current source preview: v0.1.0-preview.3.**
 
 Check whether a supplied, closed SQLite artifact matches one known .NET
 application profile. The drill makes a fresh trial copy, checks SQLite structure,
@@ -10,17 +10,43 @@ foreign keys, schema/version and application invariants, and produces JSON plus
 a local HTML report. It does not repair a database or prove that every original
 row was recovered.
 
-**Checking a closed artifact**
+## Choose a recovery point
+
+Run a reproducible exercise with two healthy backups of different ages and a
+damaged control. A passing file can still be missing records. The drill compares
+IDs from passing trial copies with a separately defined synthetic reference.
 
 ```mermaid
 flowchart LR
-    A["Closed database"] --> B["Trial copy"] --> C["Structure and foreign keys"] --> D["Application invariants"]
+    A["Older backup: 09:00"] --> B["Profile passes · 3 jobs missing"]
+    C["Newer backup: 09:15"] --> D["Profile passes · 1 job missing"]
+    E["Damaged control: 09:17"] --> F["Integrity fails · loss unmeasured"]
+    R["Independent 09:20 reference: 5 jobs"] -.-> B
+    R -.-> D
+    D --> G["Selected recovery point"]
 ```
+
+Download the [current source and SHA256](https://github.com/pouriajamali/sqlite-recovery-drill/releases/tag/v0.1.0-preview.3).
+With .NET SDK 10.0.404, run these commands from the extracted source root:
+
+```sh
+dotnet restore src/RecoveryDrill --locked-mode
+dotnet run --project src/RecoveryDrill -c Release --no-restore -- recovery-points "recovery point output"
+```
+
+Use a new output directory. The CLI prints the choice and writes the
+machine-readable `recovery-summary.json` alongside the individual health
+reports. The older backup is missing three jobs and two batches. The newer
+one is missing one job and one batch and is selected. The later damaged copy
+fails integrity and has no loss count. The counts describe IDs absent from
+the supplied synthetic reference. See the [upgrade guide and report contract](docs/RELEASE-v0.1.0-preview.3.md)
+and the [reference ledger](examples/recovery-reference.json).
 
 ## Try the synthetic demo
 
-Download a bundle from the [preview release](https://github.com/pouriajamali/sqlite-recovery-drill/releases/tag/v0.1.0-preview.2),
-then [verify its signed checksums](PROVENANCE.md). Keep the whole extracted directory
+Download a historical bundle from the [preview.2 release](https://github.com/pouriajamali/sqlite-recovery-drill/releases/tag/v0.1.0-preview.2),
+then [verify its signed checksums](PROVENANCE.md). Those binaries support the original
+`demo` and `check` commands. Keep the whole extracted directory
 together. Windows x64 needs no installed .NET SDK/runtime:
 
 ```powershell
@@ -151,16 +177,8 @@ NuGet-library publication, customer or deployment claim.
 
 [CI resource policy](docs/CI-POLICY.md): the workflow definition separates documentation checks from native validation. GitHub Actions is disabled. Published runtime tags and release assets remain unchanged.
 
-## Source readability
+## Release history
 
-The current source expands compact C# layout for review. The published preview links identify its frozen runtime release. Formatting preserves complete syntax, token text and values, comments and directives; it does not introduce a runtime behavior or performance claim.
-
-To reproduce the original preview.1 package, use its exact frozen source: [v0.1.0-preview.1 source](https://github.com/pouriajamali/sqlite-recovery-drill/tree/003b700d2a88134d15109f44da793e0cbd83b09b) (`003b700d2a88134d15109f44da793e0cbd83b09b`). Later `main` layout is reviewed separately from those frozen release commits.
-
-## Servicing preview.2
-
-Uses .NET SDK 10.0.404, bundled runtime 10.0.15 and Microsoft.Data.Sqlite 10.0.15.
-The target remains net10.0 and the compiled synthetic profile, report schema, exit
-codes, read-only trial and NOT_CHECKED freshness/completeness boundary are unchanged.
-The original preview.1 tag, packages and signatures remain frozen. See
-[servicing notes](docs/RELEASE-v0.1.0-preview.2.md).
+- [v0.1.0-preview.3](https://github.com/pouriajamali/sqlite-recovery-drill/releases/tag/v0.1.0-preview.3) is the current source release with recovery-point comparison.
+- [v0.1.0-preview.2](https://github.com/pouriajamali/sqlite-recovery-drill/releases/tag/v0.1.0-preview.2) retains its Windows and Linux bundles, source and signed checksums. See the [servicing notes](docs/RELEASE-v0.1.0-preview.2.md).
+- [v0.1.0-preview.1](https://github.com/pouriajamali/sqlite-recovery-drill/releases/tag/v0.1.0-preview.1) retains its original packages and signatures. The [exact source](https://github.com/pouriajamali/sqlite-recovery-drill/tree/003b700d2a88134d15109f44da793e0cbd83b09b) supports reproducing that release.

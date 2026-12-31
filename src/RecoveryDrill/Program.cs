@@ -32,6 +32,8 @@ internal static class Program
 
             if (args is ["demo", var demoDirectory])
                 return await Demo.RunAsync(demoDirectory);
+            if (args is ["recovery-points", var recoveryDirectory])
+                return await RecoveryPoints.RunAsync(recoveryDirectory);
             if (args is ["check", var source, var output, "--profile", Results.Profile])
             {
                 RunReport result = await Drill.CheckAsync(source, output);
@@ -39,7 +41,7 @@ internal static class Program
                 return result.ExitCode;
             }
 
-            Console.WriteLine(Results.Serialize(Results.Incomplete("ARGUMENTS: --version | demo <new-directory> | check <source.sqlite> <new-report-directory> --profile synthetic-jobs-v1")));
+            Console.WriteLine(Results.Serialize(Results.Incomplete("ARGUMENTS: --version | demo <new-directory> | recovery-points <new-directory> | check <source.sqlite> <new-report-directory> --profile synthetic-jobs-v1")));
             return 1;
         }
         catch (Exception)

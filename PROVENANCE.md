@@ -1,6 +1,6 @@
 # Verify release provenance
 
-This repository publishes the portfolio's public SSH signing key in
+The historical binary previews use the public SSH signing key in
 [SIGNING-PUBLIC-KEY.pub](SIGNING-PUBLIC-KEY.pub). The expected ED25519 fingerprint is:
 
 ```text
@@ -12,7 +12,24 @@ a previously trusted checkout before accepting a new download. A key and a
 fingerprint obtained together from the same untrusted release are not independent
 identity proof. The key is public; never share or request the private signing key.
 
-## What is signed
+## Verify the preview.3 source release
+
+The [preview.3 release](https://github.com/pouriajamali/sqlite-recovery-drill/releases/tag/v0.1.0-preview.3)
+contains the source ZIP and `SHA256SUMS.txt`. Compare SHA256 for the exact
+downloaded filename with the published entry. The checksum file is unsigned.
+For provenance, verify the signed annotated tag and its target commit, then
+compare the extracted source with that commit's contents. GitHub shows both
+signatures on the release's tag and commit.
+
+The preview.3 Git signatures use the maintainer's separately registered
+ED25519 signing key with the fingerprint below. Pin this through an
+independently trusted maintainer channel before using it to verify source.
+
+```text
+SHA256:bfGqkoLmdzHUZUsipITz8XS/0jb7dx0Yn8NgVAQk8SI
+```
+
+## Verify the historical signed bundles
 
 The example below verifies **v0.1.0-preview.2**. Its
 `SHA256SUMS.txt.sig` is an SSH signature over the exact `SHA256SUMS.txt` bytes in
@@ -24,9 +41,8 @@ and its exact tag/commit when selecting assets. An annotated signed tag and
 exact-source package manifests accompany public previews. Missing assets or a
 missing checksum signature are an incomplete publication; do not skip verification.
 
-New release policy: sign commits and annotated release tags with the known key,
-sign checksums of the actual distributed assets, and retain the public key,
-independent fingerprint, verification instructions, license and attribution.
+The historical binary previews retain their signed checksum files and original
+public-key verification instructions.
 Documentation-only commits do not require a new release. Existing tags, assets
 and signatures are not replaced just to add this guide. An older archive may not
 contain this new guide/key file; the independently pinned public key here can

@@ -9,10 +9,7 @@ internal static class Inspector
     internal static WorkerReceipt Inspect(string trial)
     {
         var checks = Results.Unchecked();
-        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = Path.GetFullPath(trial), Mode = SqliteOpenMode.ReadOnly, Cache = SqliteCacheMode.Private, Pooling = false, DefaultTimeout = 2 }.ToString());
-        connection.Open();
-        connection.EnableExtensions(false);
-        Execute(connection, "PRAGMA trusted_schema=OFF; PRAGMA query_only=ON; PRAGMA cache_size=-4096;");
+        using var connection = OpenTrial(trial);
         bool Stage(int index, bool passed, string code)
         {
             checks[index] = new(Results.Ids[index], passed ? "pass" : "fail", passed ? "OK" : code);
@@ -76,6 +73,23 @@ internal static class Inspector
         bool invariants = Scalar(connection, "SELECT COUNT(*) FROM jobs WHERE status NOT IN ('queued','running','done') OR (status='running' AND attempts=0);") == 0 && Scalar(connection, "SELECT COUNT(*) FROM batches AS b WHERE b.expected_jobs<>(SELECT COUNT(*) FROM jobs AS j WHERE j.batch_id=b.id);") == 0;
         Stage(6, invariants, "APPLICATION_INVARIANT");
         return Finish();
+    }
+
+    internal static SqliteConnection OpenTrial(string trial)
+    {
+        var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = Path.GetFullPath(trial), Mode = SqliteOpenMode.ReadOnly, Cache = SqliteCacheMode.Private, Pooling = false, DefaultTimeout = 2 }.ToString());
+        try
+        {
+            connection.Open();
+            connection.EnableExtensions(false);
+            Execute(connection, "PRAGMA trusted_schema=OFF; PRAGMA query_only=ON; PRAGMA cache_size=-4096;");
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
     }
 
     internal static void Execute(SqliteConnection connection, string sql)
